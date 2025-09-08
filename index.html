@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bus Reservation System</title>
+  <link href="style.css" rel="stylesheet" />
+
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="logo">BusBook</div>
+    <div class="nav-buttons">
+      <button class="btn-secondary" onclick="showHome()">Home</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Search Bus Page -->
+    <div id="searchScreen" class="screen active">
+      <h1 style="text-align:center; margin-bottom:2rem;">Search Buses</h1>
+      <div class="search-form">
+        <div class="form-group"><label>From</label><input type="text" id="from" value="Mumbai"></div>
+        <div class="form-group"><label>To</label><input type="text" id="to" value="Pune"></div>
+        <div class="form-group"><label>Journey Date</label><input type="date" id="date"></div>
+        <div class="form-group"><label>&nbsp;</label><button class="btn-primary" onclick="searchBuses()"
+            style="width:100%;padding:0.75rem;">Search Buses</button></div>
+      </div>
+      <div id="busResults"></div>
+    </div>
+
+    <!-- Booking Page (Seat Selection) -->
+    <div id="bookingScreen" class="screen">
+      <button class="btn-secondary back-btn" onclick="showSearch()">← Back to Search</button>
+      <h2 id="busTitle">Select Seats</h2>
+      <div class="seat-grid" id="seatGrid"></div>
+      <div class="summary-card">
+        <h3>Selected Seats: <span id="selectedSeats">None</span></h3>
+        <h3>Total: ₹<span id="totalFare">0</span></h3>
+        <button id="proceedBtn" class="btn-primary" onclick="showPassenger()" disabled
+          style="width:100%;padding:0.75rem;">Proceed to Passenger Details</button>
+      </div>
+    </div>
+
+    <!-- Passenger Details Page -->
+    <div id="passengerScreen" class="screen">
+      <button class="btn-secondary back-btn" onclick="showBooking()">← Back to Seat Selection</button>
+      <h2>Passenger Details</h2>
+      <div id="passengerForms"></div>
+      <button class="btn-primary" onclick="showLogin()" style="width:100%;padding:0.75rem;">Continue to Login</button>
+    </div>
+
+    <!-- Login Page -->
+    <div id="loginScreen" class="screen">
+      <button class="btn-secondary back-btn" onclick="showPassenger()">← Back to Passenger Details</button>
+      <h2>Login to Continue</h2>
+      <div class="form-group"><label>Email</label><input type="text" id="loginEmail"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="loginPassword"></div>
+      <button class="btn-primary" onclick="login()" style="width:100%;padding:0.75rem;">Login & Continue</button>
+      <div style="text-align:center; margin:1rem 0;">
+        <p>Don't have an account?</p>
+        <button class="btn-secondary" onclick="showRegister()">Register Here</button>
+      </div>
+      <p style="text-align:center;margin-top:1rem;font-size:0.9rem;color:#666;">Demo: user@demo.com/user123</p>
+    </div>
+
+    <!-- Register Page -->
+    <div id="registerScreen" class="screen">
+      <button class="btn-secondary back-btn" onclick="showLogin()">← Back to Login</button>
+      <h2>Create Account</h2>
+      <div class="form-group"><label>Full Name</label><input type="text" id="regName"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="regEmail"></div>
+      <div class="form-group"><label>Phone</label><input type="tel" id="regPhone"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="regPassword"></div>
+      <button class="btn-primary" onclick="register()" style="width:100%;padding:0.75rem;">Register & Continue</button>
+    </div>
+
+    <!-- Payment Page -->
+    <div id="paymentScreen" class="screen">
+      <button class="btn-secondary back-btn" onclick="showLogin()">← Back to Login</button>
+      <h2>Payment Details</h2>
+
+      <div class="summary-card">
+        <h3>Booking Summary</h3>
+        <p><strong>Route:</strong> <span id="paymentRoute"></span></p>
+        <p><strong>Bus:</strong> <span id="paymentBus"></span></p>
+        <p><strong>Seats:</strong> <span id="paymentSeats"></span></p>
+        <p><strong>Total Amount:</strong> ₹<span id="paymentTotal"></span></p>
+      </div>
+
+      <h3>Select Payment Method</h3>
+      <div class="payment-methods">
+        <div class="payment-card" onclick="selectPayment('card')">
+          <h4>💳 Credit/Debit Card</h4>
+          <p>Visa, MasterCard, RuPay</p>
+        </div>
+        <div class="payment-card" onclick="selectPayment('upi')">
+          <h4>📱 UPI</h4>
+          <p>PhonePe, GPay, Paytm</p>
+        </div>
+        <div class="payment-card" onclick="selectPayment('wallet')">
+          <h4>💰 Digital Wallet</h4>
+          <p>Paytm, MobiKwik</p>
+        </div>
+      </div>
+
+      <div id="cardDetails" class="hidden">
+        <h3>Card Details</h3>
+        <div class="form-group"><label>Card Number</label><input type="text" placeholder="1234 5678 9012 3456"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+          <div class="form-group"><label>Expiry Date</label><input type="text" placeholder="MM/YY"></div>
+          <div class="form-group"><label>CVV</label><input type="text" placeholder="123"></div>
+        </div>
+        <div class="form-group"><label>Cardholder Name</label><input type="text" placeholder="Name on Card"></div>
+      </div>
+
+      <div id="upiDetails" class="hidden">
+        <h3>UPI Payment</h3>
+        <div class="form-group"><label>UPI ID</label><input type="text" placeholder="yourname@paytm"></div>
+      </div>
+
+      <div id="walletDetails" class="hidden">
+        <h3>Digital Wallet</h3>
+        <div class="form-group">
+          <label>Select Wallet</label>
+          <select>
+            <option>Paytm</option>
+            <option>MobiKwik</option>
+            <option>Freecharge</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Mobile Number</label><input type="text" placeholder="Enter mobile number"></div>
+      </div>
+
+      <button id="payButton" class="btn-primary" onclick="processPayment()" disabled
+        style="width:100%;padding:0.75rem;margin-top:2rem;">Pay Now</button>
+    </div>
+
+    <!-- Success Page -->
+    <div id="successScreen" class="screen">
+      <div style="text-align:center;">
+        <div style="font-size:3rem;color:#28a745;margin:2rem 0;">✅</div>
+        <h2 style="color:#28a745;">Payment Successful!</h2>
+        <p style="margin:1rem 0;">Your bus ticket has been booked successfully.</p>
+        <div class="summary-card">
+          <h3>Booking Confirmation</h3>
+          <p><strong>Booking ID:</strong> <span id="bookingId"></span></p>
+          <p><strong>Route:</strong> <span id="confirmRoute"></span></p>
+          <p><strong>Bus:</strong> <span id="confirmBus"></span></p>
+          <p><strong>Seats:</strong> <span id="confirmSeats"></span></p>
+          <p><strong>Amount Paid:</strong> ₹<span id="confirmTotal"></span></p>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="showSearch()" style="margin:0.5rem;">Book Another Ticket</button>
+    </div>
+  </div>
+
+  <script>
+    let selectedBus = null, selectedSeatsData = [], selectedPayment = null;
+    const buses = [
+      { id: 1, operator: "Royal Travels", type: "AC", from: "Mumbai", to: "Pune", time: "08:00", fare: 800, seats: 35 },
+      { id: 2, operator: "Express Lines", type: "Non-AC", from: "Mumbai", to: "Pune", time: "14:30", fare: 600, seats: 40 }
+    ];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('date').value = new Date().toISOString().split('T')[0];
+    });
+
+    function hideAll() { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); }
+    function showSearch() { hideAll(); document.getElementById('searchScreen').classList.add('active'); }
+    function showBooking() { hideAll(); document.getElementById('bookingScreen').classList.add('active'); }
+    function showPassenger() { hideAll(); document.getElementById('passengerScreen').classList.add('active'); generatePassengerForms(); }
+    function showLogin() { hideAll(); document.getElementById('loginScreen').classList.add('active'); }
+    function showRegister() { hideAll(); document.getElementById('registerScreen').classList.add('active'); }
+    function showPayment() { hideAll(); document.getElementById('paymentScreen').classList.add('active'); updatePaymentSummary(); }
+    function showSuccess() { hideAll(); document.getElementById('successScreen').classList.add('active'); updateSuccessSummary(); }
+    function showHome() { showSearch(); }
+
+    function searchBuses() {
+      if (!document.getElementById('from').value || !document.getElementById('to').value) { alert("Please enter cities"); return; }
+      const r = document.getElementById('busResults');
+      r.innerHTML = buses.map(b => `<div class="bus-card"><div class="bus-info">
+        <div><strong>${b.operator}</strong><br><small>${b.type}</small></div>
+        <div><small>Departure</small><br><strong>${b.time}</strong></div>
+        <div><small>Arrival</small><br><strong>11:30</strong></div>
+        <div><strong>₹${b.fare}</strong></div>
+        <div><small>Available Seats</small><br><strong>${b.seats}</strong><br><button class="btn-primary" onclick="selectBus(${b.id})">Select Seats</button></div>
+      </div></div>`).join('');
+    }
+
+    function selectBus(id) {
+      selectedBus = buses.find(b => b.id === id);
+      document.getElementById('busTitle').textContent = `${selectedBus.operator} - ${selectedBus.type}`;
+      generateSeats();
+      showBooking();
+    }
+
+    function generateSeats() {
+      let g = document.getElementById('seatGrid');
+      selectedSeatsData = [];
+      updateSeatSummary();
+      let h = '';
+
+      // Generate 10 rows with 4 seats each (2 window + 2 aisle)
+      for (let row = 1; row <= 10; row++) {
+        // Left window seat
+        let seat1 = (row - 1) * 4 + 1;
+        h += `<div class="seat available" onclick="toggleSeat(${seat1},this)">${seat1}W</div>`;
+
+        // Left aisle seat
+        let seat2 = (row - 1) * 4 + 2;
+        h += `<div class="seat available" onclick="toggleSeat(${seat2},this)">${seat2}A</div>`;
+
+        // Aisle space
+        h += `<div class="aisle">||</div>`;
+
+        // Right aisle seat
+        let seat3 = (row - 1) * 4 + 3;
+        h += `<div class="seat available" onclick="toggleSeat(${seat3},this)">${seat3}A</div>`;
+
+        // Right window seat
+        let seat4 = (row - 1) * 4 + 4;
+        h += `<div class="seat available" onclick="toggleSeat(${seat4},this)">${seat4}W</div>`;
+      }
+
+      g.innerHTML = h;
+    }
+
+    function toggleSeat(n, el) {
+      if (el.classList.contains("booked")) return;
+      if (el.classList.contains("selected")) {
+        el.className = "seat available";
+        selectedSeatsData = selectedSeatsData.filter(s => s !== n);
+      } else {
+        if (selectedSeatsData.length >= 6) { alert("Maximum 6 seats allowed"); return; }
+        el.className = "seat selected";
+        selectedSeatsData.push(n);
+      }
+      updateSeatSummary();
+    }
+
+    function updateSeatSummary() {
+      document.getElementById('selectedSeats').textContent = selectedSeatsData.length ? selectedSeatsData.join(", ") : "None";
+      document.getElementById('totalFare').textContent = selectedSeatsData.length * selectedBus.fare;
+      document.getElementById('proceedBtn').disabled = selectedSeatsData.length === 0;
+    }
+
+    function generatePassengerForms() {
+      let c = document.getElementById('passengerForms');
+      c.innerHTML = selectedSeatsData.map((s, i) =>
+        `<div class="summary-card"><h4>Passenger ${i + 1} - Seat ${s}</h4>
+        <div class="form-group"><label>Name</label><input type="text" required></div>
+        <div class="form-group"><label>Age</label><input type="number" min="1" max="100" required></div>
+        <div class="form-group"><label>Gender</label><select required><option value="">Select</option><option>Male</option><option>Female</option></select></div>
+        </div>`
+      ).join('');
+    }
+
+    function login() {
+      let email = document.getElementById('loginEmail').value;
+      let password = document.getElementById('loginPassword').value;
+      if (email === "user@demo.com" && password === "user123") {
+        alert("Login successful!");
+        showPayment();
+      } else {
+        alert("Invalid credentials! Use: user@demo.com/user123");
+      }
+    }
+
+    function register() {
+      alert("Registration successful! You can now login.");
+      showLogin();
+    }
+
+    function updatePaymentSummary() {
+      document.getElementById('paymentRoute').textContent = `${document.getElementById('from').value} to ${document.getElementById('to').value}`;
+      document.getElementById('paymentBus').textContent = `${selectedBus.operator} (${selectedBus.type})`;
+      document.getElementById('paymentSeats').textContent = selectedSeatsData.join(", ");
+      document.getElementById('paymentTotal').textContent = selectedSeatsData.length * selectedBus.fare;
+    }
+
+    function selectPayment(method) {
+      selectedPayment = method;
+      document.querySelectorAll('.payment-card').forEach(c => c.classList.remove('selected'));
+      event.target.closest('.payment-card').classList.add('selected');
+
+      document.getElementById('cardDetails').classList.add('hidden');
+      document.getElementById('upiDetails').classList.add('hidden');
+      document.getElementById('walletDetails').classList.add('hidden');
+
+      if (method === 'card') document.getElementById('cardDetails').classList.remove('hidden');
+      else if (method === 'upi') document.getElementById('upiDetails').classList.remove('hidden');
+      else if (method === 'wallet') document.getElementById('walletDetails').classList.remove('hidden');
+
+      document.getElementById('payButton').disabled = false;
+    }
+
+    function processPayment() {
+      if (!selectedPayment) { alert("Please select a payment method"); return; }
+      alert("Processing payment...");
+      setTimeout(() => {
+        showSuccess();
+      }, 2000);
+    }
+
+    function updateSuccessSummary() {
+      document.getElementById('bookingId').textContent = 'BK' + Math.random().toString(36).substr(2, 9).toUpperCase();
+      document.getElementById('confirmRoute').textContent = `${document.getElementById('from').value} to ${document.getElementById('to').value}`;
+      document.getElementById('confirmBus').textContent = `${selectedBus.operator} (${selectedBus.type})`;
+      document.getElementById('confirmSeats').textContent = selectedSeatsData.join(", ");
+      document.getElementById('confirmTotal').textContent = selectedSeatsData.length * selectedBus.fare;
+    }
+
+    // Global functions
+    window.showSearch = showSearch; window.showBooking = showBooking; window.showPassenger = showPassenger;
+    window.showLogin = showLogin; window.showRegister = showRegister; window.showPayment = showPayment;
+    window.showSuccess = showSuccess; window.showHome = showHome; window.searchBuses = searchBuses;
+    window.selectBus = selectBus; window.toggleSeat = toggleSeat; window.login = login;
+    window.register = register; window.selectPayment = selectPayment; window.processPayment = processPayment;
+  </script>
+</body>
+
+</html>
